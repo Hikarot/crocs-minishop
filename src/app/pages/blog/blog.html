@@ -1,0 +1,93 @@
+<main class="blog-page">
+
+  <!-- BREADCRUMB & HEADER -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <a routerLink="/">Trang chủ</a> ➔ <span>Bài viết & Mẹo Crocs</span>
+    </div>
+    <h1 class="page-title">Cẩm Nang & Phong Cách Crocs</h1>
+    <p class="page-subtitle">Khám phá các mẹo bảo quản, cách phối đồ và xu hướng dép thời trang mới nhất từ chuyên gia Crocs.</p>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <span class="spinner">⏳</span>
+      <p>Đang tải danh sách bài viết từ Backend API (cổng 5000)...</p>
+    </div>
+  } @else {
+    <!-- DANH SÁCH BÀI VIẾT (GET /api/blogs hoặc /api/bai_viet) -->
+    <div class="blog-list">
+      @for (blog of blogs(); track blog.id) {
+        <article class="blog-card" (click)="readArticle(blog)">
+          <div class="blog-media">
+            <img [src]="blog.image" [alt]="blog.title" />
+            <span class="badge-tag">Mẹo hay</span>
+          </div>
+
+          <div class="blog-content">
+            <!-- Hiển thị Slug theo yêu cầu Lab 4 -->
+            <div class="slug-info">
+              <span>Slug:</span> <code>/bai_viet/{{ blog.slug }}</code>
+            </div>
+
+            <h2 class="blog-title">{{ blog.title }}</h2>
+            <p class="blog-summary">{{ blog.summary }}</p>
+
+            <div class="blog-meta">
+              <span class="author">✍️ {{ blog.author }}</span>
+              <span class="read-time">⏱️ {{ blog.readTime }}</span>
+            </div>
+
+            <button type="button" class="btn-read">
+              Đọc tiếp ➔
+            </button>
+          </div>
+        </article>
+      } @empty {
+        <div class="empty-state">
+          <p>Chưa có bài viết nào được xuất bản.</p>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- MODAL ĐỌC BÀI VIẾT CHI TIẾT -->
+  @if (selectedBlog()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <button type="button" class="btn-close" (click)="closeModal()">✕</button>
+
+        <div class="modal-image">
+          <img [src]="selectedBlog()!.image" [alt]="selectedBlog()!.title" />
+        </div>
+
+        <div class="modal-body">
+          <div class="slug-info">
+            <span>Slug:</span> <code>/bai_viet/{{ selectedBlog()!.slug }}</code>
+          </div>
+          <h2 class="modal-title">{{ selectedBlog()!.title }}</h2>
+
+          <div class="blog-meta">
+            <span>✍️ Tác giả: <strong>{{ selectedBlog()!.author }}</strong></span>
+            <span>⏱️ {{ selectedBlog()!.readTime }}</span>
+          </div>
+
+          <div class="article-text">
+            <p class="summary-highlight">{{ selectedBlog()!.summary }}</p>
+            <p>{{ selectedBlog()!.content }}</p>
+            <div class="crocs-tip-box">
+              <h4>💡 Lời khuyên vàng từ Crocs:</h4>
+              <p>Luôn làm sạch dép bằng nước mát và xà phòng dịu nhẹ. Không để dép dưới nhiệt độ cao hoặc phơi trực tiếp dưới nắng gắt quá lâu để tránh co rút chất liệu Croslite™!</p>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeModal()">Đóng lại</button>
+            <a routerLink="/products" class="btn-primary" (click)="closeModal()">Xem bộ sưu tập Crocs</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+</main>

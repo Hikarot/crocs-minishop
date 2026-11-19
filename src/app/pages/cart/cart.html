@@ -1,0 +1,189 @@
+<main class="cart-page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <a routerLink="/">Trang chủ</a> ➔ <span>Giỏ hàng của bạn</span>
+    </div>
+    <div class="title-row">
+      <h1 class="page-title">Giỏ Hàng</h1>
+      <span class="cart-count-badge">{{ cartService.totalCount() }} món</span>
+    </div>
+    <div class="localstorage-pill">
+      <span>💾 Dữ liệu được đồng bộ liên tục với: <code>LocalStorage['crocs_minishop_cart']</code></span>
+    </div>
+  </div>
+
+  @if (cartService.items().length === 0) {
+    <!-- GIỎ HÀNG TRỐNG -->
+    <div class="empty-cart-state">
+      <div class="empty-art">🛍️</div>
+      <h2 class="empty-title">Giỏ hàng của bạn đang trống</h2>
+      <p class="empty-desc">Hãy khám phá các mẫu dép Crocs Clog, Slide và Sandal siêu êm ái đang có sẵn tại cửa hàng nhé!</p>
+      <a routerLink="/products" class="btn-shop-now">Khám Phá Sản Phẩm Ngay</a>
+    </div>
+  } @else {
+    <!-- DANH SÁCH SẢN PHẨM TRONG GIỎ HÀNG (LOCALSTORAGE) -->
+    <div class="cart-list">
+      @for (item of cartService.items(); track item.product.id) {
+        <div class="cart-card">
+          <div class="cart-item-media">
+            <img [src]="item.product.image" [alt]="item.product.name" />
+          </div>
+
+          <div class="cart-item-info">
+            <div class="item-title-row">
+              <a [routerLink]="['/product', item.product.slug]" class="item-title">
+                {{ item.product.name }}
+              </a>
+              <button
+                type="button"
+                class="btn-delete"
+                (click)="onRemove(item.product.id, item.selectedSize)"
+                title="Xóa sản phẩm"
+              >
+                🗑️
+              </button>
+            </div>
+
+            <div class="item-variant">
+              <span>Size: <strong>{{ item.selectedSize || 'M6/W8' }}</strong></span>
+              <span class="dot">•</span>
+              <code>{{ item.product.slug }}</code>
+            </div>
+
+            <div class="item-pricing">
+              <span class="unit-price">{{ item.product.price | number:'1.0-0' }}đ</span>
+              <span class="multiply">×</span>
+              <span class="subtotal-label">Thành tiền:</span>
+              <span class="subtotal-val">{{ (item.product.price * item.quantity) | number:'1.0-0' }}đ</span>
+            </div>
+
+            <!-- BỘ ĐIỀU CHỈNH SỐ LƯỢNG -->
+            <div class="cart-qty-row">
+              <div class="qty-control">
+                <button
+                  type="button"
+                  class="qty-btn"
+                  (click)="onQuantityChange(item.product.id, -1, item.selectedSize)"
+                  [disabled]="item.quantity <= 1"
+                >
+                  −
+                </button>
+                <span class="qty-num">{{ item.quantity }}</span>
+                <button
+                  type="button"
+                  class="qty-btn"
+                  (click)="onQuantityChange(item.product.id, 1, item.selectedSize)"
+                  [disabled]="item.quantity >= item.product.stock"
+                >
+                  +
+                </button>
+              </div>
+
+              @if (item.product.stock < 10) {
+                <span class="stock-warn">Còn {{ item.product.stock }} đôi</span>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <div class="cart-actions-bar">
+        <button type="button" class="btn-clear" (click)="onClearCart()">
+          🗑️ Làm trống giỏ hàng
+        </button>
+        <a routerLink="/products" class="btn-more-items">
+          + Thêm sản phẩm khác
+        </a>
+      </div>
+    </div>
+
+    <!-- MÃ KHUYẾN MÃI VOUCHER -->
+    <div class="voucher-box">
+      <div class="voucher-input-group">
+        <input
+          type="text"
+          placeholder="Mã giảm giá (nhập CROCS10)"
+          [ngModel]="voucherCode()"
+          (ngModelChange)="voucherCode.set($event)"
+        />
+        <button type="button" class="btn-apply-voucher" (click)="applyVoucher()">
+          Áp Dụng
+        </button>
+      </div>
+      @if (voucherMessage()) {
+        <p class="voucher-msg" [class.success]="voucherApplied()" [class.error]="!voucherApplied()">
+          {{ voucherMessage() }}
+        </p>
+      }
+    </div>
+
+    <!-- TỔNG KẾT ĐƠN HÀNG VÀ TÍNH TIỀN THỰC TẾ (MỨC GIỎI + ASM1) -->
+    <div class="order-summary-card">
+      <h3 class="summary-title">Tóm Tắt Đơn Hàng</h3>
+
+      <div class="summary-row">
+        <span>Tạm tính ({{ cartService.totalCount() }} sản phẩm):</span>
+        <strong>{{ cartService.totalAmount() | number:'1.0-0' }}đ</strong>
+      </div>
+
+      <div class="summary-row">
+        <span>Phí vận chuyển:</span>
+        <span class="freeship-badge">MIỄN PHÍ TOÀN QUỐC</span>
+      </div>
+
+      @if (voucherApplied()) {
+        <div class="summary-row discount-row">
+          <span>Giảm giá Voucher (10%):</span>
+          <span class="discount-val">-{{ discountAmount | number:'1.0-0' }}đ</span>
+        </div>
+      }
+
+      <div class="summary-divider"></div>
+
+      <div class="summary-row total-row">
+        <span>Tổng thanh toán thực tế:</span>
+        <div class="total-amount-box">
+          <span class="total-price">{{ finalAmount | number:'1.0-0' }}đ</span>
+          <span class="vat-note">(Đã bao gồm thuế VAT 10%)</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-checkout" (click)="onCheckout()">
+        TIẾN HÀNH ĐẶT HÀNG ({{ cartService.totalCount() }})
+      </button>
+
+      <div class="safe-checkout-note">
+        <span>🔒 Bảo mật thanh toán SSL 256-bit • Đổi trả miễn phí 30 ngày</span>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL ĐẶT HÀNG THÀNH CÔNG -->
+  @if (orderSuccess()) {
+    <div class="modal-backdrop" (click)="closeOrderSuccess()">
+      <div class="success-card" (click)="$event.stopPropagation()">
+        <div class="success-icon">🎉</div>
+        <h2 class="success-title">Đặt Hàng Thành Công!</h2>
+        <p class="success-desc">
+          Cảm ơn bạn đã đặt hàng Crocs MiniShop. Đơn hàng của bạn đang được đóng gói và chuẩn bị giao hàng!
+        </p>
+        <div class="success-info">
+          <div class="info-row">
+            <span>Mã đơn hàng:</span>
+            <strong>#CRX-{{ 20261000 + cartService.totalCount() * 123 }}</strong>
+          </div>
+          <div class="info-row">
+            <span>Trạng thái:</span>
+            <span class="status-pill">Đang chuẩn bị</span>
+          </div>
+        </div>
+        <a routerLink="/" class="btn-home-success" (click)="closeOrderSuccess()">
+          Về Trang Chủ Mua Sắm Tiếp
+        </a>
+      </div>
+    </div>
+  }
+
+</main>

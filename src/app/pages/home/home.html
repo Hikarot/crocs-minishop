@@ -1,0 +1,311 @@
+<main class="home-container">
+
+  <!-- TOAST NOTIFICATION -->
+  @if (toastMessage()) {
+    <div class="toast-box">
+      <span>🛍️ {{ toastMessage() }}</span>
+      <a routerLink="/cart" class="toast-link">Xem giỏ hàng ➔</a>
+    </div>
+  }
+
+  <!-- 1. THANH PHÍM TẮT DANH MỤC (DYNAMIC ROUTING SLUG) -->
+  <div class="category-nav-bar">
+    <a routerLink="/products" class="cat-pill active">
+      <span class="cat-icon">🔥</span>
+      <span>Tất cả</span>
+    </a>
+    @for (cat of categories(); track cat.id) {
+      <a [routerLink]="['/category', cat.slug]" class="cat-pill">
+        <span class="cat-icon">{{ cat.icon }}</span>
+        <span>{{ cat.name }}</span>
+      </a>
+    }
+    <a routerLink="/bai_viet" class="cat-pill highlight-pill">
+      <span class="cat-icon">📰</span>
+      <span>Bài viết</span>
+    </a>
+  </div>
+
+  <!-- 2. SLIDERS BANNER (LOAD TỪ API BACKEND CỔNG 5000) -->
+  <section class="slider-section">
+    <div class="slider-container">
+      @for (banner of banners(); track banner.id) {
+        <div class="slide">
+          <a [routerLink]="banner.link">
+            <img [src]="banner.image" [alt]="banner.title" />
+          </a>
+        </div>
+      } @empty {
+        <div class="slide">
+          <img src="/images/banner-1.svg" alt="Crocs Banner" />
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- 3. THANH CAM KẾT CHÍNH HÃNG -->
+  <section class="trust-bar">
+    <div class="trust-item">
+      <span class="trust-icon">✨</span>
+      <span>100% Chính Hãng</span>
+    </div>
+    <div class="trust-item">
+      <span class="trust-icon">🔄</span>
+      <span>Đổi Size 30 Ngày</span>
+    </div>
+    <div class="trust-item">
+      <span class="trust-icon">⚡</span>
+      <span>Giao Nhanh 2 Giờ</span>
+    </div>
+  </section>
+
+  <!-- 4. BANNER QUẢNG CÁO XEN KẼ 1 -->
+  <section class="ad-banner-strip">
+    <div class="promo-card">
+      <div class="promo-content">
+        <span class="promo-tag">ƯU ĐÃI THÀNH VIÊN</span>
+        <h3 class="promo-title">TẶNG 5 CHARM JIBBITZ™</h3>
+        <p class="promo-desc">Cho mọi đơn hàng dép Crocs Classic từ hôm nay</p>
+        <a routerLink="/products" class="promo-btn">Khám Phá Ngay ➔</a>
+      </div>
+      <div class="promo-visual">🎁</div>
+    </div>
+  </section>
+
+  <!-- 5. SECTION SẢN PHẨM MỚI (NEW ARRIVALS) -->
+  <section class="product-section">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <span class="section-badge">BỘ SƯU TẬP 2026</span>
+        <h2 class="section-title">SẢN PHẨM MỚI</h2>
+      </div>
+      <a routerLink="/products" class="view-all-link">Xem tất cả ➔</a>
+    </div>
+
+    <div class="product-grid">
+      @for (item of newProducts(); track item.id) {
+        <app-product-card
+          [name]="item.name"
+          [price]="item.price"
+          [oldPrice]="item.oldPrice"
+          [image]="item.image"
+          [hot]="item.hot"
+          [stock]="item.stock"
+          [isNew]="item.isNew ?? false"
+          [discountPercent]="item.discountPercent ?? 0"
+          (add)="onBuyProduct(item)"
+          (detail)="onViewDetail(item)"
+        />
+      }
+    </div>
+  </section>
+
+  <!-- 6. BANNER QUẢNG CÁO XEN KẼ 2 -->
+  <section class="banner-highlight">
+    <a routerLink="/category/mega-crush">
+      <img src="/images/promo-1.svg" alt="Crocs Mega Crush 6CM" class="banner-img" />
+    </a>
+  </section>
+
+  <!-- 7. SECTION SẢN PHẨM KHUYẾN MÃI (SALE) -->
+  <section class="product-section promo-section-bg">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <span class="section-badge badge-fire">⚡ GIỜ VÀNG GIÁ SỐC</span>
+        <h2 class="section-title title-highlight">SẢN PHẨM KHUYẾN MÃI</h2>
+      </div>
+      <div class="countdown-mock">
+        <span class="cd-box">02</span>:<span class="cd-box">15</span>:<span class="cd-box">40</span>
+      </div>
+    </div>
+
+    <div class="product-grid">
+      @for (item of promoProducts(); track item.id) {
+        <app-product-card
+          [name]="item.name"
+          [price]="item.price"
+          [oldPrice]="item.oldPrice"
+          [image]="item.image"
+          [hot]="item.hot"
+          [stock]="item.stock"
+          [isNew]="item.isNew ?? false"
+          [discountPercent]="item.discountPercent ?? 0"
+          (add)="onBuyProduct(item)"
+          (detail)="onViewDetail(item)"
+        />
+      }
+    </div>
+  </section>
+
+  <!-- 8. SECTION SẢN PHẨM BÁN CHẠY (HOT PRODUCTS) -->
+  <section class="product-section">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <span class="section-badge badge-hot">🔥 TOP TRENDING</span>
+        <h2 class="section-title">SẢN PHẨM BÁN CHẠY</h2>
+      </div>
+      <a routerLink="/products" class="view-all-link">Xem thêm ➔</a>
+    </div>
+
+    <div class="product-grid">
+      @for (item of hotProducts(); track item.id) {
+        <app-product-card
+          [name]="item.name"
+          [price]="item.price"
+          [oldPrice]="item.oldPrice"
+          [image]="item.image"
+          [hot]="item.hot"
+          [stock]="item.stock"
+          [isNew]="item.isNew ?? false"
+          [discountPercent]="item.discountPercent ?? 0"
+          (add)="onBuyProduct(item)"
+          (detail)="onViewDetail(item)"
+        />
+      }
+    </div>
+  </section>
+
+  <!-- 9. SECTION FEEDBACK (ĐÁNH GIÁ TỪ KHÁCH HÀNG & FORM GỬI PHẢN HỒI) -->
+  <section class="feedback-section" id="section-feedback">
+    <div class="section-title-wrap text-center">
+      <span class="section-badge">⭐ 4.9/5 SAO TỪ 1.250+ KHÁCH HÀNG</span>
+      <h2 class="section-title">PHẢN HỒI & ĐÁNH GIÁ (FEEDBACK)</h2>
+      <p class="section-subtitle">Trải nghiệm thực tế từ cộng đồng yêu thích Dép Crocs</p>
+    </div>
+
+    <div class="feedback-rating-summary">
+      <div class="summary-score">
+        <span class="big-score">4.9</span>
+        <div class="score-stars">★★★★★</div>
+        <span class="score-count">{{ feedbacks().length }} lượt đánh giá</span>
+      </div>
+      <div class="rating-bars">
+        <div class="rating-bar-row">
+          <span>5★</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 88%"></div></div>
+          <span>88%</span>
+        </div>
+        <div class="rating-bar-row">
+          <span>4★</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 10%"></div></div>
+          <span>10%</span>
+        </div>
+        <div class="rating-bar-row">
+          <span>3★</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 2%"></div></div>
+          <span>2%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Danh sách đánh giá -->
+    <div class="feedback-list">
+      @for (fb of feedbacks(); track fb.id) {
+        <div class="feedback-card">
+          <div class="feedback-card-header">
+            <div class="feedback-user">
+              <span class="user-avatar">{{ fb.avatar }}</span>
+              <div class="user-meta">
+                <div class="user-name-line">
+                  <strong class="user-name">{{ fb.userName }}</strong>
+                  @if (fb.verified) {
+                    <span class="verified-pill">✓ Đã mua hàng</span>
+                  }
+                </div>
+                <div class="feedback-product-name">🏷️ {{ fb.productName }}</div>
+              </div>
+            </div>
+            <span class="feedback-date">{{ fb.date }}</span>
+          </div>
+
+          <div class="feedback-stars">
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+              <span class="star-icon" [class.star-filled]="star <= fb.rating" [class.star-empty]="star > fb.rating">
+                {{ star <= fb.rating ? '★' : '☆' }}
+              </span>
+            }
+          </div>
+
+          <p class="feedback-comment">"{{ fb.comment }}"</p>
+        </div>
+      }
+    </div>
+
+    <!-- Form gửi đánh giá -->
+    <div class="feedback-form-card">
+      <div class="form-card-header">
+        <span class="form-icon">✍️</span>
+        <div>
+          <h3>GỬI PHẢN HỒI CỦA BẠN</h3>
+          <p>Chia sẻ cảm nhận về dép Crocs để nhận thêm điểm thưởng</p>
+        </div>
+      </div>
+
+      @if (fbSuccessMsg()) {
+        <div class="form-alert alert-success">
+          <span>{{ fbSuccessMsg() }}</span>
+        </div>
+      }
+
+      @if (fbErrorMsg()) {
+        <div class="form-alert alert-error">
+          <span>⚠️ {{ fbErrorMsg() }}</span>
+        </div>
+      }
+
+      <div class="feedback-form-fields">
+        <div class="form-group">
+          <label>Họ và tên của bạn: <span class="required">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="VD: Nguyễn Văn Nam..."
+            [ngModel]="fbUserName()"
+            (ngModelChange)="fbUserName.set($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Đánh giá mức độ hài lòng: <span class="required">*</span></label>
+          <div class="star-rating-picker">
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+              <button
+                type="button"
+                class="btn-star"
+                [class.active]="star <= fbRating()"
+                (click)="setFeedbackRating(star)"
+              >
+                ★
+              </button>
+            }
+            <span class="rating-label-text">
+              @if (fbRating() === 5) { Tuyệt vời! (5/5) }
+              @else if (fbRating() === 4) { Rất tốt (4/5) }
+              @else if (fbRating() === 3) { Hài lòng (3/5) }
+              @else { Tạm được }
+            </span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Nhận xét chi tiết: <span class="required">*</span></label>
+          <textarea
+            class="form-control"
+            rows="3"
+            placeholder="Nhập cảm nhận về độ êm ái, vừa vặn, độ bám đế..."
+            [ngModel]="fbComment()"
+            (ngModelChange)="fbComment.set($event)"
+          ></textarea>
+        </div>
+
+        <button type="button" class="btn-submit-feedback" (click)="submitFeedback()">
+          GỬI ĐÁNH GIÁ NGAY ➔
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. COMPONENT NEWSLETTER (ĐĂNG KÝ BẢN TIN) -->
+  <app-newsletter />
+
+</main>

@@ -1,0 +1,50 @@
+<section class="newsletter-section" id="section-newsletter">
+  <div class="newsletter-card">
+    <div class="newsletter-badge">🎁 VOUCHER 50.000Đ DÀNH RIÊNG CHO BẠN</div>
+    <div class="newsletter-header">
+      <span class="newsletter-icon">📬</span>
+      <h2 class="newsletter-title">ĐĂNG KÝ NHẬN BẢN TIN CROCS</h2>
+      <p class="newsletter-desc">
+        Nhận thông báo sớm nhất về Bộ sưu tập dép Crocs mới 2026, quà tặng Charm Jibbitz độc quyền và mã giảm giá thành viên VIP!
+      </p>
+    </div>
+
+    <form class="newsletter-form" (submit)="$event.preventDefault(); subscribe()">
+      <div class="newsletter-input-group">
+        <span class="input-icon">✉️</span>
+        <input
+          type="email"
+          class="newsletter-input"
+          placeholder="Nhập địa chỉ email của bạn..."
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+          name="newsletterEmail"
+        />
+        <button type="submit" class="btn-newsletter-submit">
+          ĐĂNG KÝ
+        </button>
+      </div>
+    </form>
+
+    @if (isSuccess()) {
+      <div class="newsletter-success-box">
+        <span class="success-icon">🎉</span>
+        <div>
+          <strong>Đăng ký thành công!</strong>
+          <p>Mã ưu đãi <b>CROCSNEW50</b> (giảm 50.000đ) đã được cấp cho email của bạn.</p>
+        </div>
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="newsletter-error-box">
+        <span>⚠️ {{ errorMessage() }}</span>
+      </div>
+    }
+
+    <div class="newsletter-stats">
+      <span>👥 Đã có <strong>{{ subscribers().length }}</strong> khách hàng đăng ký nhận tin</span>
+      <span>🔒 Cam kết bảo mật thông tin 100%</span>
+    </div>
+  </div>
+</section>

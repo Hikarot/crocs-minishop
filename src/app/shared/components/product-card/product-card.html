@@ -1,0 +1,45 @@
+<article class="product-box">
+  <div class="product-media" (click)="viewDetail()" role="button" tabindex="0">
+    @if (isNew()) {
+      <span class="label-new">NEW</span>
+    }
+    @if (discountPercent() > 0) {
+      <span class="badge-discount">-{{ discountPercent() }}%</span>
+    }
+    @if (hot() && !isNew()) {
+      <span class="label-hot">HOT</span>
+    }
+    <img [src]="image()" [alt]="name()" />
+  </div>
+
+  <div class="product-info">
+    <h3 class="product-name" [title]="name()" (click)="viewDetail()" role="button" tabindex="0">{{ name() }}</h3>
+    
+    <div class="product-pricing">
+      <span class="price-current">{{ price() | number:'1.0-0' }}đ</span>
+      @if (oldPrice() > price()) {
+        <del class="price-old">{{ oldPrice() | number:'1.0-0' }}đ</del>
+      }
+    </div>
+
+    @if (stock() > 0) {
+      <p class="in-stock">Còn {{ stock() }} đôi</p>
+    } @else {
+      <p class="out-stock">Tạm hết hàng</p>
+    }
+
+    <div class="product-actions">
+      <button type="button" class="btn-detail" (click)="viewDetail()">
+        Xem chi tiết
+      </button>
+      <button
+        type="button"
+        class="btn-buy"
+        [disabled]="stock() === 0"
+        (click)="addToCart()"
+      >
+        {{ stock() > 0 ? 'Đặt mua' : 'Hết hàng' }}
+      </button>
+    </div>
+  </div>
+</article>

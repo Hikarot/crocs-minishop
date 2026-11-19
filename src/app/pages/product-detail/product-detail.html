@@ -1,0 +1,215 @@
+<main class="product-detail-page">
+
+  <!-- TOAST THÔNG BÁO THÀNH CÔNG -->
+  @if (toastMessage()) {
+    <div class="toast-box">
+      <span>🛍️ {{ toastMessage() }}</span>
+      <a routerLink="/cart" class="toast-link">Xem giỏ hàng ➔</a>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <span class="spinner">⏳</span>
+      <p>Đang tải thông tin chi tiết sản phẩm từ Backend API...</p>
+    </div>
+  } @else if (notFound() || !product()) {
+    <div class="not-found-state">
+      <span class="empty-icon">👟</span>
+      <h2>Không tìm thấy sản phẩm!</h2>
+      <p>Mã sản phẩm hoặc đường dẫn slug không tồn tại trong hệ thống.</p>
+      <a routerLink="/products" class="btn-primary">Xem tất cả sản phẩm</a>
+    </div>
+  } @else {
+    <!-- BREADCRUMB -->
+    <nav class="breadcrumb">
+      <a routerLink="/">Trang chủ</a> ➔ 
+      <a [routerLink]="['/category', product()!.categorySlug || 'classic-clog']">
+        {{ getCategoryTitle(product()!.categorySlug) }}
+      </a> ➔ 
+      <span>{{ product()!.name }}</span>
+    </nav>
+
+    <!-- THÔNG TIN CHÍNH CỦA SẢN PHẨM -->
+    <div class="detail-card">
+      <div class="media-container">
+        @if (product()!.isNew) {
+          <span class="badge-new">NEW 2026</span>
+        }
+        @if (product()!.discountPercent && product()!.discountPercent! > 0) {
+          <span class="badge-discount">-{{ product()!.discountPercent }}%</span>
+        }
+        @if (product()!.hot && !product()!.isNew) {
+          <span class="badge-hot">BÁN CHẠY</span>
+        }
+        <img [src]="product()!.image" [alt]="product()!.name" class="main-image" />
+      </div>
+
+      <div class="info-container">
+        <!-- Slug indicator theo yêu cầu đề bài Lab 4 -->
+        <div class="slug-tag">
+          <span class="tag-label">SEO Slug:</span>
+          <code>/product/{{ product()!.slug }}</code>
+        </div>
+
+        <h1 class="detail-title">{{ product()!.name }}</h1>
+
+        <!-- RATING & REVIEW -->
+        <div class="rating-row">
+          <div class="stars">⭐⭐⭐⭐⭐</div>
+          <span class="rating-score">4.9/5.0</span>
+          <span class="review-count">(128 đánh giá thực tế)</span>
+        </div>
+
+        <!-- PRICING -->
+        <div class="pricing-row">
+          <span class="price-current">{{ product()!.price | number:'1.0-0' }}đ</span>
+          @if (product()!.oldPrice && product()!.oldPrice! > product()!.price) {
+            <del class="price-old">{{ product()!.oldPrice | number:'1.0-0' }}đ</del>
+            <span class="save-tag">Tiết kiệm {{ (product()!.oldPrice! - product()!.price) | number:'1.0-0' }}đ</span>
+          }
+        </div>
+
+        <!-- TÌNH TRẠNG KHO -->
+        <div class="stock-status">
+          @if (product()!.stock > 0) {
+            <span class="in-stock-badge">✓ Còn hàng: <strong>{{ product()!.stock }}</strong> đôi trong kho</span>
+          } @else {
+            <span class="out-stock-badge">✕ Tạm hết hàng</span>
+          }
+        </div>
+
+        <!-- CHỌN SIZE -->
+        <div class="size-section">
+          <div class="section-label">
+            <span>Chọn Kích Cỡ (Unisex):</span>
+            <span class="size-guide">Bảng size chuẩn US/VN</span>
+          </div>
+          <div class="size-options">
+            @for (size of availableSizes; track size) {
+              <button
+                type="button"
+                class="size-btn"
+                [class.selected]="selectedSize() === size"
+                (click)="selectSize(size)"
+              >
+                {{ size }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- SỐ LƯỢNG -->
+        <div class="quantity-section">
+          <span class="section-label">Số lượng:</span>
+          <div class="quantity-selector">
+            <button
+              type="button"
+              class="qty-btn"
+              (click)="decreaseQty()"
+              [disabled]="quantity() <= 1"
+            >
+              −
+            </button>
+            <span class="qty-val">{{ quantity() }}</span>
+            <button
+              type="button"
+              class="qty-btn"
+              (click)="increaseQty()"
+              [disabled]="quantity() >= product()!.stock"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        <!-- NÚT MUA & THÊM GIỎ HÀNG (YÊU CẦU MỨC GIỎI + ASM1) -->
+        <div class="action-buttons">
+          <button
+            type="button"
+            class="btn-cart"
+            [disabled]="product()!.stock === 0"
+            (click)="addToCart()"
+          >
+            🛒 Thêm Vào Giỏ Hàng
+          </button>
+          <button
+            type="button"
+            class="btn-buy"
+            [disabled]="product()!.stock === 0"
+            (click)="buyNow()"
+          >
+            ⚡ Mua Ngay
+          </button>
+        </div>
+
+        <!-- CAM KẾT CHẤT LƯỢNG -->
+        <div class="policy-box">
+          <div class="policy-item">
+            <span class="p-icon">🛡️</span>
+            <div>
+              <strong>Chính hãng 100% Crocs™</strong>
+              <p>Đệm Croslite™ êm ái, siêu nhẹ và kháng khuẩn độc quyền</p>
+            </div>
+          </div>
+          <div class="policy-item">
+            <span class="p-icon">🔄</span>
+            <div>
+              <strong>Đổi trả trong 30 ngày</strong>
+              <p>Hỗ trợ đổi size miễn phí toàn quốc nếu không vừa chân</p>
+            </div>
+          </div>
+          <div class="policy-item">
+            <span class="p-icon">🚚</span>
+            <div>
+              <strong>Giao hàng hỏa tốc</strong>
+              <p>Nhận hàng trong 2-3 ngày, freeship toàn quốc đơn từ 500k</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÔ TẢ CHI TIẾT SẢN PHẨM -->
+    <div class="detail-tabs-section">
+      <h2 class="section-title">Mô tả sản phẩm</h2>
+      <div class="description-content">
+        <p>{{ product()!.description }}</p>
+        <h4>Đặc điểm nổi bật:</h4>
+        <ul>
+          <li>Chất liệu độc quyền Croslite™ đem lại cảm giác êm ái, mềm mại cả ngày.</li>
+          <li>Các lỗ thoáng khí mặt trên giúp thoát nước nhanh chóng và dễ gắn phụ kiện Jibbitz™ trang trí.</li>
+          <li>Quai gót xoay linh hoạt giúp cố định gót chân vừa vặn khi vận động.</li>
+          <li>Chống nước hoàn hảo, chống trơn trượt trên mọi địa hình.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SẢN PHẨM CÙNG DANH MỤC LIÊN QUAN -->
+    @if (relatedProducts().length > 0) {
+      <div class="related-section">
+        <div class="section-header">
+          <h2 class="section-title">Mẫu Crocs tương tự</h2>
+          <a [routerLink]="['/category', product()!.categorySlug || 'clogs']" class="link-more">Xem thêm ➔</a>
+        </div>
+        <div class="related-grid">
+          @for (rel of relatedProducts(); track rel.id) {
+            <app-product-card
+              [name]="rel.name"
+              [price]="rel.price"
+              [oldPrice]="rel.oldPrice"
+              [image]="rel.image"
+              [hot]="rel.hot"
+              [stock]="rel.stock"
+              [isNew]="rel.isNew ?? false"
+              [discountPercent]="rel.discountPercent ?? 0"
+              (add)="cartService.addToCart(rel)"
+              (detail)="onSelectRelated(rel)"
+            />
+          }
+        </div>
+      </div>
+    }
+  }
+
+</main>

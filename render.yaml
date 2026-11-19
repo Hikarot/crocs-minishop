@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: crocs-minishop-backend
+    env: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: 5000
+      - key: MONGODB_URI
+        value: mongodb+srv://lytuantai1611_db_user:Gyjdm6qSZdqdF5y8@cluster0.ceiyy88.mongodb.net/crocs_minishop?retryWrites=true&w=majority

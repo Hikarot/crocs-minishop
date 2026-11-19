@@ -1,0 +1,23 @@
+<div class="mobile-shell">
+
+  <!-- STATUS BAR GIẢ LẬP ĐIỆN THOẠI (MOBILE FIRST 430px) -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-notch"></div>
+    <div class="status-icons">
+      <span class="icon-signal">📶</span>
+      <span class="icon-wifi">📡</span>
+      <span class="icon-battery">🔋</span>
+    </div>
+  </div>
+
+  <!-- 1. HEADER CHUNG (BRAND LOGO + CỔNG TÌM KIẾM SEARCH API + NÚT GIỎ HÀNG) -->
+  <app-header />
+
+  <!-- 2. NỘI DUNG ĐỘNG THEO ROUTING (DYNAMIC ROUTING THEO SLUG & QUERY) -->
+  <router-outlet />
+
+  <!-- 3. THANH ĐIỀU HƯỚNG DƯỚI ĐÁY (BOTTOM NAVIGATION) -->
+  <app-bottom-nav />
+
+</div>

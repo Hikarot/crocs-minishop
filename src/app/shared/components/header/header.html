@@ -1,0 +1,40 @@
+<header class="app-header">
+  <div class="header-top">
+    <a routerLink="/" class="brand-logo" title="Về trang chủ Crocs">
+      <span class="logo-icon">🐊</span>
+      <div class="logo-text">
+        <span class="logo-main">crocs</span>
+        <span class="logo-sub">VIETNAM STORE</span>
+      </div>
+    </a>
+
+    <div class="header-actions">
+      <a routerLink="/cart" class="header-btn" title="Giỏ hàng">
+        🛒
+        @if (cartService.totalCount() > 0) {
+          <span class="badge">{{ cartService.totalCount() }}</span>
+        }
+      </a>
+      <a routerLink="/bai_viet" class="header-btn" title="Cẩm nang bài viết">📰</a>
+    </div>
+  </div>
+
+  <!-- THANH TÌM KIẾM THEO YÊU CẦU MỨC KHÁ (+ ASM1): /api/products?search=... -->
+  <form class="header-search-form" (submit)="$event.preventDefault(); onSearchSubmit()">
+    <div class="header-search-bar">
+      <span class="search-icon">🔍</span>
+      <input
+        type="search"
+        placeholder="Tìm kiếm dép Crocs (Classic, Echo, Sale...)"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        name="search"
+        autocomplete="off"
+      />
+      @if (searchQuery()) {
+        <button type="button" class="btn-clear-search" (click)="onClearSearch()" title="Xóa">✕</button>
+      }
+      <button type="submit" class="btn-search-submit">Tìm</button>
+    </div>
+  </form>
+</header>

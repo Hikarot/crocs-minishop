@@ -1,0 +1,109 @@
+<main class="products-page">
+
+  <!-- TOAST THÔNG BÁO GIỎ HÀNG -->
+  @if (toastMessage()) {
+    <div class="toast-box">
+      <span>🛍️ {{ toastMessage() }}</span>
+      <a routerLink="/cart" class="toast-link">Xem giỏ hàng ➔</a>
+    </div>
+  }
+
+  <!-- THANH TÌM KIẾM & BỘ LỌC DANH MỤC TRÊN TRANG SẢN PHẨM -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <a routerLink="/">Trang chủ</a> ➔ <span>{{ currentCategoryName() }}</span>
+    </div>
+    <h1 class="page-title">{{ currentCategoryName() }}</h1>
+  </div>
+
+  <!-- BỘ LỌC DANH MỤC DẠNG PILLS (DYNAMIC ROUTING SLUG) -->
+  <div class="category-tabs">
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="currentCategorySlug() === 'tat-ca'"
+      (click)="onCategorySelect('tat-ca')"
+    >
+      Tất cả (12)
+    </button>
+    @for (cat of categories(); track cat.id) {
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="currentCategorySlug() === cat.slug"
+        (click)="onCategorySelect(cat.slug)"
+      >
+        {{ cat.icon }} {{ cat.name }}
+      </button>
+    }
+  </div>
+
+  <!-- THANH TÌM KIẾM VÀ SẮP XẾP -->
+  <div class="filter-controls">
+    <div class="search-input-wrap">
+      <span class="search-icon">🔍</span>
+      <input
+        type="search"
+        placeholder="Tìm dép Classic, Echo, Cam..."
+        [ngModel]="keyword()"
+        (ngModelChange)="keyword.set($event); onSearchChange()"
+      />
+    </div>
+
+    <select class="sort-select" [value]="sortBy()" (change)="onSortChange($event)">
+      <option value="default">Sắp xếp: Mặc định</option>
+      <option value="price-asc">Giá: Thấp đến cao</option>
+      <option value="price-desc">Giá: Cao đến thấp</option>
+      <option value="newest">Mới cập nhật</option>
+    </select>
+  </div>
+
+  <!-- THANH ĐẾM KẾT QUẢ VÀ NÚT RESET -->
+  <div class="result-bar">
+    <p class="result-count">
+      Tìm thấy <strong>{{ products().length }}</strong> mẫu Crocs
+      @if (keyword()) {
+        cho từ khóa "<em>{{ keyword() }}</em>"
+      }
+    </p>
+    @if (keyword() || currentCategorySlug() !== 'tat-ca' || sortBy() !== 'default') {
+      <button type="button" class="btn-clear" (click)="resetFilters()">
+        ✕ Xóa lọc
+      </button>
+    }
+  </div>
+
+  <!-- DANH SÁCH SẢN PHẨM -->
+  @if (isLoading()) {
+    <div class="loading-state">
+      <span class="spinner">⏳</span>
+      <p>Đang tải dữ liệu từ Backend API (cổng 5000)...</p>
+    </div>
+  } @else {
+    <div class="product-grid">
+      @for (item of products(); track item.id) {
+        <app-product-card
+          [name]="item.name"
+          [price]="item.price"
+          [oldPrice]="item.oldPrice"
+          [image]="item.image"
+          [hot]="item.hot"
+          [stock]="item.stock"
+          [isNew]="item.isNew ?? false"
+          [discountPercent]="item.discountPercent ?? 0"
+          (add)="onBuyProduct(item)"
+          (detail)="onViewDetail(item)"
+        />
+      } @empty {
+        <div class="empty-state">
+          <span class="empty-icon">🔍</span>
+          <p>Không tìm thấy mẫu dép Crocs nào phù hợp.</p>
+          <button type="button" class="btn-clear-large" (click)="resetFilters()">
+            Xóa bộ lọc để xem tất cả
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+</main>
